@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Modern Calculator</title>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family: "Poppins", sans-serif;
+    }
+
+    body{
+      min-height:100vh;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      background: linear-gradient(135deg,#0f172a,#1e293b,#111827);
+      padding:20px;
+    }
+
+    .bg-blur{
+      position:fixed;
+      width:600px;
+      height:600px;
+      background: radial-gradient(circle,#3b82f6,transparent 70%);
+      filter: blur(120px);
+      opacity:0.35;
+      top:-150px;
+      left:-150px;
+      pointer-events:none;
+    }
+
+    .bg-blur2{
+      position:fixed;
+      width:400px;
+      height:400px;
+      background: radial-gradient(circle,#10b981,transparent 70%);
+      filter: blur(100px);
+      opacity:0.2;
+      bottom:-100px;
+      right:-100px;
+      pointer-events:none;
+    }
+
+    .calculator{
+      position:relative;
+      width:480px;
+      padding:32px;
+      border-radius:32px;
+      backdrop-filter: blur(30px);
+      background: linear-gradient(135deg, rgba(30,41,59,0.97), rgba(15,23,42,0.97));
+      border:2px solid rgba(59,130,246,0.3);
+      box-shadow:
+        0 30px 80px rgba(0,0,0,0.7),
+        inset 0 0 30px rgba(59,130,246,0.08),
+        inset 0 0 60px rgba(16,185,129,0.04),
+        0 0 60px rgba(59,130,246,0.12);
+    }
+
+    .top{
+      margin-bottom:24px;
+    }
+
+    .title{
+      font-size:13px;
+      letter-spacing:3px;
+      margin-bottom:14px;
+      font-weight:700;
+      text-transform:uppercase;
+      background: linear-gradient(135deg, #cbd5e1, #94a3b8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .display-container{
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      margin-bottom:22px;
+    }
+
+    .calculation{
+      width:100%;
+      height:52px;
+      border:none;
+      outline:none;
+      border-radius:16px;
+      padding:0 16px;
+      text-align:right;
+      font-size:1rem;
+      background: linear-gradient(135deg, rgba(15,23,42,0.85), rgba(30,41,59,0.85));
+      color:#64748b;
+      overflow-x:auto;
+      box-shadow: inset 0 0 20px rgba(0,0,0,0.5), 0 0 10px rgba(59,130,246,0.08);
+      font-family: "Monaco", "Courier New", monospace;
+      border: 1px solid rgba(148,163,184,0.1);
+    }
+
+    .display{
+      width:100%;
+      height:82px;
+      border:none;
+      outline:none;
+      border-radius:20px;
+      padding:0 20px;
+      text-align:right;
+      font-size:2.8rem;
+      background: linear-gradient(135deg, rgba(5,15,35,0.92), rgba(15,25,45,0.92));
+      color:#10b981;
+      overflow-x:auto;
+      box-shadow: inset 0 0 24px rgba(0,0,0,0.6), 0 0 24px rgba(16,185,129,0.2);
+      font-weight:600;
+      border: 1px solid rgba(16,185,129,0.25);
+      text-shadow: 0 0 14px rgba(16,185,129,0.35);
+      letter-spacing:1px;
+    }
+
+    .buttons{
+      display:grid;
+      grid-template-columns: repeat(4,1fr);
+      gap:12px;
+    }
+
+    button{
+      height:72px;
+      border:none;
+      border-radius:20px;
+      font-size:1.25rem;
+      cursor:pointer;
+      transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+      color:white;
+      background: linear-gradient(135deg, rgba(100,116,139,0.6), rgba(71,85,105,0.6));
+      backdrop-filter: blur(5px);
+      box-shadow:
+        inset 0 0 10px rgba(255,255,255,0.05),
+        0 6px 18px rgba(0,0,0,0.35),
+        0 0 20px rgba(148,163,184,0.08);
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+      font-weight:600;
+      border: 1px solid rgba(148,163,184,0.2);
+      position:relative;
+      overflow:hidden;
+    }
+
+    button::before{
+      content:'';
+      position:absolute;
+      top:0;
+      left:-100%;
+      width:100%;
+      height:100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+      transition: left 0.5s;
+    }
+
+    button:hover{
+      transform: translateY(-4px);
+      background: linear-gradient(135deg, rgba(100,116,139,0.85), rgba(71,85,105,0.85));
+      box-shadow:
+        inset 0 0 12px rgba(255,255,255,0.1),
+        0 12px 28px rgba(0,0,0,0.45),
+        0 0 30px rgba(148,163,184,0.18);
+    }
+
+    button:hover::before{
+      left:100%;
+    }
+
+    button:active{
+      transform: scale(0.94);
+    }
+
+    .operator{
+      background: linear-gradient(135deg, #3b82f6, #2563eb);
+      box-shadow:
+        inset 0 0 12px rgba(255,255,255,0.12),
+        0 6px 22px rgba(59,130,246,0.45),
+        0 0 22px rgba(59,130,246,0.22);
+      border: 1px solid rgba(59,130,246,0.55);
+    }
+
+    .operator:hover{
+      background: linear-gradient(135deg, #4f9ef6, #3b82f6);
+      box-shadow:
+        inset 0 0 16px rgba(255,255,255,0.15),
+        0 12px 32px rgba(59,130,246,0.65),
+        0 0 44px rgba(59,130,246,0.32);
+    }
+
+    .equal{
+      background: linear-gradient(135deg, #10b981, #059669);
+      grid-column: span 2;
+      box-shadow:
+        inset 0 0 12px rgba(255,255,255,0.12),
+        0 6px 22px rgba(16,185,129,0.45),
+        0 0 22px rgba(16,185,129,0.22);
+      border: 1px solid rgba(16,185,129,0.55);
+    }
+
+    .equal:hover{
+      background: linear-gradient(135deg, #14b397, #10b981);
+      box-shadow:
+        inset 0 0 16px rgba(255,255,255,0.15),
+        0 12px 32px rgba(16,185,129,0.65),
+        0 0 44px rgba(16,185,129,0.32);
+    }
+
+    .clear{
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      box-shadow:
+        inset 0 0 12px rgba(255,255,255,0.12),
+        0 6px 22px rgba(239,68,68,0.45),
+        0 0 22px rgba(239,68,68,0.22);
+      border: 1px solid rgba(239,68,68,0.55);
+    }
+
+    .clear:hover{
+      background: linear-gradient(135deg, #f25c4c, #ef4444);
+      box-shadow:
+        inset 0 0 16px rgba(255,255,255,0.15),
+        0 12px 32px rgba(239,68,68,0.65),
+        0 0 44px rgba(239,68,68,0.32);
+    }
+
+    .zero{
+      grid-column: span 2;
+    }
+
+    /* ── Tablet (600px – 900px) ── */
+    @media (max-width:900px) and (min-width:601px){
+      .calculator{
+        width: min(90vw, 440px);
+        padding: 26px;
+      }
+      button{ height:64px; font-size:1.15rem; border-radius:18px; }
+      .display{ height:72px; font-size:2.4rem; }
+      .calculation{ height:46px; }
+    }
+
+    /* ── Mobile (≤600px) ── */
+    @media (max-width:600px){
+      .calculator{
+        width:100%;
+        max-width:380px;
+        padding:18px;
+        border-radius:24px;
+      }
+      .buttons{ gap:9px; }
+      button{ height:56px; font-size:1rem; border-radius:16px; }
+      .display{ height:62px; font-size:2rem; }
+      .calculation{ height:40px; font-size:0.85rem; }
+      button:active{ transform: scale(0.91); }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="bg-blur"></div>
+  <div class="bg-blur2"></div>
+
+  <div class="calculator">
+
+    <div class="top">
+      <div class="title">Modern Calculator</div>
+      <div class="display-container">
+        <input type="text" class="calculation" id="calculation" readonly placeholder="0">
+        <input type="text" class="display" id="display" readonly>
+      </div>
+    </div>
+
+    <div class="buttons">
+      <button class="clear" onclick="clearDisplay()">AC</button>
+      <button onclick="deleteLast()">⌫</button>
+      <button class="operator" onclick="append('%')">%</button>
+      <button class="operator" onclick="append('/')">÷</button>
+
+      <button onclick="append('7')">7</button>
+      <button onclick="append('8')">8</button>
+      <button onclick="append('9')">9</button>
+      <button class="operator" onclick="append('*')">×</button>
+
+      <button onclick="append('4')">4</button>
+      <button onclick="append('5')">5</button>
+      <button onclick="append('6')">6</button>
+      <button class="operator" onclick="append('-')">−</button>
+
+      <button onclick="append('1')">1</button>
+      <button onclick="append('2')">2</button>
+      <button onclick="append('3')">3</button>
+      <button class="operator" onclick="append('+')">+</button>
+
+      <button class="zero" onclick="append('0')">0</button>
+      <button onclick="append('.')">.</button>
+
+      <button class="equal" onclick="calculate()">=</button>
+    </div>
+
+  </div>
+
+  <script>
+    const display = document.getElementById("display");
+    const calculation = document.getElementById("calculation");
+    let justCalculated = false; // flag: tracks if '=' was just pressed
+
+    function append(value){
+      const operators = ['+','-','*','/',"%"];
+      const isOperator = operators.includes(value);
+
+      if(justCalculated){
+        if(isOperator){
+          // Chain operation: keep result, just add operator
+          justCalculated = false;
+          display.value += value;
+        } else {
+          // New number: start fresh
+          justCalculated = false;
+          calculation.value = "";
+          display.value = value;
+        }
+        return;
+      }
+
+      display.value += value;
+    }
+
+    function clearDisplay(){
+      display.value = "";
+      calculation.value = "";
+      justCalculated = false;
+    }
+
+    function deleteLast(){
+      if(justCalculated){
+        // Don't delete the result; treat as starting fresh
+        justCalculated = false;
+        display.value = "";
+        calculation.value = "";
+        return;
+      }
+      display.value = display.value.slice(0,-1);
+    }
+
+    function calculate(){
+      try{
+        const expression = display.value;
+        if(!expression || expression === "") return;
+        const result = eval(expression);
+        calculation.value = expression + " =";
+        display.value = result;
+        justCalculated = true;
+      }
+      catch{
+        display.value = "Error";
+        calculation.value = "";
+        justCalculated = false;
+      }
+    }
+
+    // Keyboard Support
+    document.addEventListener("keydown",(e)=>{
+      const key = e.key;
+
+      if(key >= '0' && key <= '9'){
+        append(key);
+        e.preventDefault();
+      }
+      else if(key === '.'){
+        append(key);
+        e.preventDefault();
+      }
+      else if(key === '+' || key === '-' || key === '*' || key === '/' || key === '%'){
+        append(key);
+        e.preventDefault();
+      }
+      else if(key === "Enter"){
+        e.preventDefault();
+        calculate();
+      }
+      else if(key === "Backspace"){
+        e.preventDefault();
+        deleteLast();
+      }
+      else if(key === "Escape"){
+        e.preventDefault();
+        clearDisplay();
+      }
+    });
+  </script>
+
+</body>
+</html>
